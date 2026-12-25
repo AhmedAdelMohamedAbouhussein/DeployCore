@@ -1,10 +1,11 @@
-.PHONY: help up down logs status test lint db-migrate
+.PHONY: help up up-ai down logs status test lint db-migrate
 
-COMPOSE_FILE := platform/compose/docker-compose.yml
+COMPOSE := docker compose -f platform/compose/docker-compose.yml
 
 help:
 	@echo "DeployCore Monorepo Commands:"
-	@echo "  make up          Start local infrastructure stack (Step 3)"
+	@echo "  make up          Start core local stack (Postgres, Redis, NATS)"
+	@echo "  make up-ai       Start core local stack + Ollama (AI profile)"
 	@echo "  make down        Stop local infrastructure stack"
 	@echo "  make logs        Tail local stack logs"
 	@echo "  make status      Show local stack status"
@@ -13,16 +14,19 @@ help:
 	@echo "  make db-migrate  Run PostgreSQL module schema migrations"
 
 up:
-	@echo "Step 3 not configured yet. Add $(COMPOSE_FILE) first."
+	$(COMPOSE) up -d
+
+up-ai:
+	$(COMPOSE) --profile ai up -d
 
 down:
-	@echo "Step 3 not configured yet. Add $(COMPOSE_FILE) first."
+	$(COMPOSE) --profile ai down
 
 logs:
-	@echo "Step 3 not configured yet. Add $(COMPOSE_FILE) first."
+	$(COMPOSE) --profile ai logs -f
 
 status:
-	@echo "Step 3 not configured yet. Add $(COMPOSE_FILE) first."
+	$(COMPOSE) --profile ai ps
 
 test:
 	@echo "No tests configured yet."
@@ -31,4 +35,4 @@ lint:
 	@echo "No linters configured yet."
 
 db-migrate:
-	@echo "No migrations configured yet."
+	@echo "No migrations configured yet (init schemas load automatically on first Postgres boot)."

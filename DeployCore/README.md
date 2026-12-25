@@ -38,7 +38,17 @@ DeployCore/
 ## Build Order (Wave-by-Wave)
 - [x] **Step 1:** Monorepo skeleton & repository setup
 - [x] **Step 2:** Freeze `contracts/` (`v0.1`: event envelope, `ProjectConfig`, `StackProfile`, OpenAPI stubs)
-- [ ] **Step 3:** Local stack (`make up`: PostgreSQL 16, Redis 7, NATS JetStream, Ollama, `kind`)
+- [x] **Step 3:** Local stack (`make up`: PostgreSQL 16, Redis 7, NATS JetStream, optional Ollama)
+
+## Local Quick Start
+```bash
+cd DeployCore
+cp .env.example .env
+make up          # Starts PostgreSQL 16, Redis 7, NATS JetStream
+# make up-ai     # Optional: also starts Ollama on port 11434
+make status      # Verify containers are healthy
+```
+*(No `make` on Windows? Run `docker compose -f platform/compose/docker-compose.yml up -d` directly.)*
 - [ ] **Wave 1 (Foundations):** `C1`, `C2`, `C6`, `F0`, `D5`, `O1`, `O2`, `P1`, `P2`, `A3`, `A4`
 - [ ] **Wave 2 (Backbone):** `C3`, `C5`, `D7`, `D6`, `D4`, `O3`, `O5`, `C7`, `C8`, `A1`
 - [ ] **Wave 3 (Pipeline Core):** `C4`, `F6`, `D2`, `D3`, `D8`, `O4`, `F3`, `A2`
