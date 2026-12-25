@@ -1,0 +1,41 @@
+# O3 — Per-project Prometheus alert rule templates (Wave 2 MVP: 4 core rules)
+groups:
+  - name: deploycore.project.alerts
+    rules:
+      - alert: DeployCoreCrashLoop
+        expr: kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff",project=~".+"} > 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pod is in CrashLoopBackOff"
+
+      - alert: DeployCoreHighRestarts
+        expr: increase(kube_pod_container_status_restarts_total{project=~".+"}[5m]) >= 3
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Container restarted 3+ times in 5 minutes"
+
+      - alert: DeployCoreHigh5xxRate
+        expr: |
+          (
+            sum by (org, project) (rate(traefik_service_requests_total{code=~"5..",project=~".+"}[2m]))
+            /
+            clamp_min(sum by (org, project) (rate(traefik_service_requests_total{project=~".+"}[2m])), 0.001)
+          ) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP 5xx error rate exceeded 5%"
+
+      - alert: DeployCoreHighLatencyP95
+        expr: |
+          histogram_quantile(0.95, sum by (le, org, project) (rate(traefik_service_request_duration_seconds_bucket{project=~".+"}[5m]))) > 1.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP p95 latency exceeded 1.5s"

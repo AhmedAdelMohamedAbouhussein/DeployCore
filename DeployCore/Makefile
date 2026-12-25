@@ -29,7 +29,7 @@ status:
 	$(COMPOSE) --profile ai ps
 
 test:
-	node --test apps/pipeline-worker/src/renderer/manifestRenderer.test.mjs apps/control-api/src/secrets/crypto.test.mjs apps/control-api/src/identity/jwt.test.mjs
+	node --test apps/pipeline-worker/src/renderer/manifestRenderer.test.mjs apps/control-api/src/secrets/crypto.test.mjs apps/control-api/src/identity/jwt.test.mjs test/wave2.test.mjs
 	python3 -m unittest discover -s apps/ai-service/tests -v
 
 lint:
