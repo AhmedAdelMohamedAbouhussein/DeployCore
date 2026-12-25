@@ -46,13 +46,14 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run Wave 1 & 2 Node.js tests (C2, C3, C5, C6, C8, D5, D6, D7, O3, O5, A1)
+      - name: Run Wave 1–3 Node.js tests
         run: |
           node --test \
             DeployCore/apps/pipeline-worker/src/renderer/manifestRenderer.test.mjs \
             DeployCore/apps/control-api/src/secrets/crypto.test.mjs \
             DeployCore/apps/control-api/src/identity/jwt.test.mjs \
-            DeployCore/test/wave2.test.mjs
+            DeployCore/test/wave2.test.mjs \
+            DeployCore/test/wave3.test.mjs
 
       - name: Run Wave 1 Python tests (A3, A4)
         run: python3 -m unittest discover -s DeployCore/apps/ai-service/tests -v
