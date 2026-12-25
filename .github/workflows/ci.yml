@@ -1,0 +1,42 @@
+name: DeployCore CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  repo-sanity:
+    name: Repository Sanity Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify no .env files committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "ERROR: .env file tracked in git!"
+            exit 1
+          fi
+          echo "OK: no .env files tracked."
+
+      - name: Verify DeployCore monorepo layout
+        run: |
+          for d in DeployCore/contracts DeployCore/apps DeployCore/platform DeployCore/test DeployCore/docs; do
+            test -d "$d" || { echo "Missing directory: $d"; exit 1; }
+          done
+          echo "OK: DeployCore layout verified."
+
+      - name: Validate JSON Schemas are valid JSON
+        run: |
+          python3 -c "
+          import json, glob
+          files = glob.glob('DeployCore/contracts/**/*.json', recursive=True)
+          assert files, 'No JSON schema files found'
+          for f in files:
+              with open(f, 'r', encoding='utf-8') as fp:
+                  json.load(fp)
+              print('Valid JSON:', f)
+          "

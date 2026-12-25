@@ -1,0 +1,84 @@
+openapi: 3.1.0
+info:
+  title: DeployCore AI Service API
+  version: 0.1.0
+  description: Advisory-only diagnostic engine and conversational troubleshooting API (A2–A6). Cannot mutate cluster state.
+servers:
+  - url: http://localhost:8000/api/v1
+
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Alive
+
+  /diagnose:
+    post:
+      summary: Generate structured root-cause diagnosis for an incident (A5)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [incident_id, project_id, org_id]
+              properties:
+                incident_id: { type: string, format: uuid }
+                project_id: { type: string, format: uuid }
+                org_id: { type: string, format: uuid }
+                provider:
+                  type: string
+                  enum: [ollama, openai, gemini]
+      responses:
+        "200":
+          description: Structured DiagnosticReport JSON
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiagnosticReport" }
+
+  /chat:
+    post:
+      summary: Advisory read-only DevOps troubleshooting chat (A6, SSE stream)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project_id, message]
+              properties:
+                project_id: { type: string, format: uuid }
+                incident_id: { type: string, format: uuid }
+                message: { type: string }
+      responses:
+        "200":
+          description: text/event-stream response chunks
+
+components:
+  schemas:
+    DiagnosticReport:
+      type: object
+      required:
+        - summary
+        - root_cause
+        - evidence_lines
+        - suggested_fix
+        - confidence_score
+        - model_used
+      properties:
+        summary: { type: string }
+        root_cause:
+          type: string
+          examples: [MISSING_ENV_VAR, PORT_MISMATCH, OOM_CRASH, SYNTAX_ERROR, HIGH_5XX_RATE]
+        evidence_lines:
+          type: array
+          items: { type: string }
+        suggested_fix: { type: string }
+        scaling_advice: { type: string }
+        confidence_score:
+          type: number
+          minimum: 0
+          maximum: 1
+        model_used: { type: string }

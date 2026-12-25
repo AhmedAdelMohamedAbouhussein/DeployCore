@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deploycore.local/contracts/events/envelope.schema.json",
+  "title": "DeployCore Event Envelope",
+  "description": "Common envelope required for every NATS JetStream event in DeployCore (v0.1).",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "version",
+    "occurred_at",
+    "correlation_id",
+    "project_id",
+    "org_id",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique event ID used for consumer idempotency."
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z_]+)+$",
+      "description": "Dot-separated event subject, e.g. repo.push.received."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$",
+      "default": "1.0",
+      "description": "Event payload schema version (major.minor)."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC RFC 3339 timestamp when the event was created."
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "End-to-end trace correlation ID propagated across HTTP, jobs, and events."
+    },
+    "project_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Tenant project ID (null only for org-level or auth events)."
+    },
+    "org_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Tenant organization ID."
+    },
+    "data": {
+      "type": "object",
+      "description": "Event-specific payload defined in catalog.md."
+    }
+  }
+}

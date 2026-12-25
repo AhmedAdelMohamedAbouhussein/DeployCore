@@ -1,0 +1,252 @@
+openapi: 3.1.0
+info:
+  title: DeployCore Public API
+  version: 0.1.0
+  description: Public REST & SSE API consumed by the DeployCore web dashboard (F0–F6).
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local control-api
+
+security:
+  - bearerAuth: []
+
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+
+  /readyz:
+    get:
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+
+  /auth/github:
+    get:
+      summary: Start GitHub OAuth 2.0 login (C2)
+      security: []
+      responses:
+        "302":
+          description: Redirect to GitHub authorization page
+
+  /auth/github/callback:
+    get:
+      summary: GitHub OAuth 2.0 callback (C2)
+      security: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema: { type: string }
+        - name: state
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "302":
+          description: Sets refresh cookie and redirects to web app
+
+  /auth/me:
+    get:
+      summary: Get current authenticated user and org memberships (C2/C3)
+      responses:
+        "200":
+          description: Authenticated user profile
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /projects:
+    get:
+      summary: List projects for the current organization (C4)
+      responses:
+        "200":
+          description: Array of projects
+    post:
+      summary: Create a project and register its GitHub webhook (C4/C5)
+      responses:
+        "201":
+          description: Project created
+
+  /projects/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    get:
+      summary: Get project details (C4)
+      responses:
+        "200":
+          description: Project details
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update project settings (C4)
+      responses:
+        "200":
+          description: Project updated
+    delete:
+      summary: Delete project (C4)
+      responses:
+        "204":
+          description: Project deleted
+
+  /projects/{id}/secrets:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    get:
+      summary: List secret names only (C6) — never returns values
+      responses:
+        "200":
+          description: List of secret metadata
+
+  /projects/{id}/secrets/{key}:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+      - name: key
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      summary: Create or update an encrypted secret (C6)
+      responses:
+        "204":
+          description: Secret stored
+    delete:
+      summary: Delete a secret (C6)
+      responses:
+        "204":
+          description: Secret deleted
+
+  /projects/{id}/pipelines:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    get:
+      summary: List pipeline runs for a project (D1)
+      responses:
+        "200":
+          description: List of pipeline runs
+
+  /pipelines/{pipelineId}/cancel:
+    post:
+      summary: Cancel an active pipeline run (D1)
+      parameters:
+        - name: pipelineId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "202":
+          description: Cancellation accepted
+
+  /projects/{id}/rollback:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    post:
+      summary: Trigger a manual rollback to the last known-good release (D8)
+      responses:
+        "202":
+          description: Rollback requested
+
+  /projects/{id}/autoheal:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    put:
+      summary: Enable or pause autonomous rollback for a project (D8)
+      responses:
+        "200":
+          description: Auto-heal setting updated
+
+  /projects/{id}/incidents:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    get:
+      summary: List correlated incidents and diagnoses for a project (A1/A5)
+      responses:
+        "200":
+          description: List of incidents
+
+  /audit:
+    get:
+      summary: Query immutable audit logs (C7, Owner only)
+      parameters:
+        - name: project
+          in: query
+          schema: { type: string, format: uuid }
+        - name: actor
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Audit log entries
+
+  /events/stream:
+    get:
+      summary: Server-Sent Events (SSE) live update stream (C8)
+      parameters:
+        - name: project
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: text/event-stream
+
+  /webhooks/github:
+    post:
+      summary: Public GitHub webhook receiver (C5, HMAC-SHA256 verified)
+      security: []
+      responses:
+        "200":
+          description: Accepted (or deduplicated)
+        "401":
+          description: Invalid HMAC signature
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ProjectId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    ProblemDetails:
+      type: object
+      description: RFC 7807 error response
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlation_id: { type: string, format: uuid }
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }

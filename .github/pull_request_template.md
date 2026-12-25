@@ -3,7 +3,7 @@
 
 ## Checklist
 - [ ] Targets the correct module package (no cross-module DB schema access)
-- [ ] If touching `contracts/`, all consumer owners have been requested as reviewers
+- [ ] If touching `DeployCore/contracts/`, all consumer owners have been requested as reviewers
 - [ ] No secrets, tokens, or `.env` files committed
 - [ ] Unit/contract tests added or updated (if applicable)
 - [ ] Lint and tests pass locally

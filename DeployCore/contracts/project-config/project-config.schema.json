@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deploycore.local/contracts/project-config/project-config.schema.json",
+  "title": "ProjectConfig",
+  "description": "Frozen ProjectConfig v1 contract shared between C4 (Project Service), D1 (Orchestrator), and D5 (Manifest Renderer).",
+  "type": "object",
+  "required": [
+    "version",
+    "project_id",
+    "org_id",
+    "name",
+    "namespace",
+    "repository",
+    "runtime",
+    "scaling",
+    "health_check",
+    "auto_heal"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "org_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+      "maxLength": 63
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^app-[a-z0-9-]+$",
+      "maxLength": 63
+    },
+    "repository": {
+      "type": "object",
+      "required": ["full_name", "url", "default_branch"],
+      "additionalProperties": false,
+      "properties": {
+        "full_name": { "type": "string", "examples": ["owner/repo"] },
+        "url": { "type": "string", "format": "uri" },
+        "default_branch": { "type": "string", "default": "main" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["port"],
+      "additionalProperties": false,
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535, "default": 3000 },
+        "env_keys": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" },
+          "description": "Names only; values are resolved by cluster-agent via C6."
+        }
+      }
+    },
+    "scaling": {
+      "type": "object",
+      "required": ["replicas", "cpu_request", "cpu_limit", "memory_request", "memory_limit"],
+      "additionalProperties": false,
+      "properties": {
+        "replicas": { "type": "integer", "minimum": 1, "maximum": 10, "default": 2 },
+        "cpu_request": { "type": "string", "default": "100m" },
+        "cpu_limit": { "type": "string", "default": "500m" },
+        "memory_request": { "type": "string", "default": "128Mi" },
+        "memory_limit": { "type": "string", "default": "512Mi" }
+      }
+    },
+    "health_check": {
+      "type": "object",
+      "required": ["path", "initial_delay_seconds", "timeout_seconds"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "pattern": "^/", "default": "/healthz" },
+        "initial_delay_seconds": { "type": "integer", "minimum": 0, "default": 10 },
+        "timeout_seconds": { "type": "integer", "minimum": 1, "default": 2 }
+      }
+    },
+    "auto_heal": {
+      "type": "object",
+      "required": ["enabled", "verification_window_seconds", "max_rollbacks_per_window", "window_minutes"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "verification_window_seconds": { "type": "integer", "minimum": 30, "default": 120 },
+        "max_rollbacks_per_window": { "type": "integer", "minimum": 1, "default": 2 },
+        "window_minutes": { "type": "integer", "minimum": 5, "default": 30 }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": { "type": "string" },
+        "tls": { "type": "boolean", "default": true }
+      }
+    },
+    "llm_provider": {
+      "type": "string",
+      "enum": ["ollama", "openai", "gemini"],
+      "default": "ollama"
+    }
+  }
+}

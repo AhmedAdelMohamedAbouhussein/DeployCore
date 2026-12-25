@@ -1,0 +1,32 @@
+# DeployCore CODEOWNERS (repo root)
+# Replace commented placeholders once teammates share their GitHub usernames.
+
+*                                                  @AhmedAdelMohamedAbouhussein
+
+# Contracts: changes require approval from owners of affected consumers
+/DeployCore/contracts/                             @AhmedAdelMohamedAbouhussein
+# /DeployCore/contracts/                           @AhmedAdelMohamedAbouhussein @omar-wael @mohamed-elhosany @ahmed-tarek
+
+# Delivery Pipeline & Cluster Agent (Ahmed Adel - mem_2)
+/DeployCore/apps/pipeline-worker/                  @AhmedAdelMohamedAbouhussein
+/DeployCore/apps/cluster-agent/                    @AhmedAdelMohamedAbouhussein
+
+# Core Platform & Security (Omar Wael - mem_1)
+# /DeployCore/apps/control-api/src/identity/       @omar-wael
+# /DeployCore/apps/control-api/src/tenancy/        @omar-wael
+# /DeployCore/apps/control-api/src/projects/       @omar-wael
+# /DeployCore/apps/control-api/src/github/         @omar-wael
+# /DeployCore/apps/control-api/src/secrets/        @omar-wael
+# /DeployCore/apps/control-api/src/ledger/         @omar-wael
+
+# Observability, Infrastructure & AI (Mohamed El Hosany - mem_3/mem_4)
+# /DeployCore/apps/telemetry-gateway/              @mohamed-elhosany
+# /DeployCore/platform/observability/              @mohamed-elhosany
+# /DeployCore/platform/compose/                    @mohamed-elhosany
+# /DeployCore/apps/ai-service/                     @mohamed-elhosany
+# /DeployCore/apps/control-api/src/audit/          @mohamed-elhosany
+# /DeployCore/apps/control-api/src/notify/         @mohamed-elhosany
+# /DeployCore/apps/control-api/src/incidents/      @mohamed-elhosany
+
+# Web Frontend (Ahmed Tarek - F0 to F6)
+# /DeployCore/apps/web/                            @ahmed-tarek

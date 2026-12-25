@@ -37,7 +37,7 @@ DeployCore/
 
 ## Build Order (Wave-by-Wave)
 - [x] **Step 1:** Monorepo skeleton & repository setup
-- [ ] **Step 2:** Freeze `contracts/` (`v0.1`: event envelope, `ProjectConfig`, `StackProfile`, OpenAPI stubs)
+- [x] **Step 2:** Freeze `contracts/` (`v0.1`: event envelope, `ProjectConfig`, `StackProfile`, OpenAPI stubs)
 - [ ] **Step 3:** Local stack (`make up`: PostgreSQL 16, Redis 7, NATS JetStream, Ollama, `kind`)
 - [ ] **Wave 1 (Foundations):** `C1`, `C2`, `C6`, `F0`, `D5`, `O1`, `O2`, `P1`, `P2`, `A3`, `A4`
 - [ ] **Wave 2 (Backbone):** `C3`, `C5`, `D7`, `D6`, `D4`, `O3`, `O5`, `C7`, `C8`, `A1`

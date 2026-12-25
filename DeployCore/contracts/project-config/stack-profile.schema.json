@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deploycore.local/contracts/project-config/stack-profile.schema.json",
+  "title": "StackProfile",
+  "description": "Output contract of D2 (Stack Detector) consumed by D3 (Build Provider) and D5 (Manifest Renderer). MVP supports Node.js only.",
+  "type": "object",
+  "required": [
+    "version",
+    "runtime",
+    "runtime_version",
+    "package_manager",
+    "start_command",
+    "exposed_port",
+    "has_dockerfile"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "runtime": {
+      "type": "string",
+      "enum": ["nodejs"],
+      "description": "MVP supports nodejs only."
+    },
+    "runtime_version": {
+      "type": "string",
+      "default": "20-alpine",
+      "examples": ["20-alpine", "18-alpine"]
+    },
+    "package_manager": {
+      "type": "string",
+      "enum": ["npm", "yarn"]
+    },
+    "install_command": {
+      "type": "string",
+      "default": "npm ci"
+    },
+    "build_command": {
+      "type": ["string", "null"],
+      "default": null
+    },
+    "start_command": {
+      "type": "string",
+      "examples": ["npm start", "node dist/index.js"]
+    },
+    "exposed_port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "default": 3000
+    },
+    "has_dockerfile": {
+      "type": "boolean"
+    },
+    "dockerfile_path": {
+      "type": ["string", "null"],
+      "default": null
+    }
+  }
+}

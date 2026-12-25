@@ -1,0 +1,75 @@
+openapi: 3.1.0
+info:
+  title: DeployCore Telemetry Gateway API
+  version: 0.1.0
+  description: Tenant-scoped proxy to Prometheus, Loki, and Grafana (O4, O5). Labels are injected server-side.
+servers:
+  - url: http://localhost:4100/api/v1
+
+security:
+  - bearerAuth: []
+
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Alive
+
+  /projects/{id}/logs:
+    get:
+      summary: Query tenant-scoped Loki logs (O5)
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - name: limit
+          in: query
+          schema: { type: integer, default: 200, maximum: 1000 }
+        - name: start
+          in: query
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Normalized log entries
+
+  /projects/{id}/metrics:
+    get:
+      summary: Query tenant-scoped Prometheus metrics (O5)
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - name: metric
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [cpu, memory, restarts, request_rate, error_rate, latency_p95]
+      responses:
+        "200":
+          description: Time-series metric points
+
+  /projects/{id}/dashboard-url:
+    get:
+      summary: Issue short-lived signed Grafana embed URL for a project (O4)
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: Signed embed URL with expiry
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ProjectId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }

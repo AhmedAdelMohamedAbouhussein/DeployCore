@@ -1,0 +1,101 @@
+openapi: 3.1.0
+info:
+  title: DeployCore Internal Service API
+  version: 0.1.0
+  description: Service-to-service endpoints protected by service tokens and NetworkPolicy. Never exposed publicly.
+servers:
+  - url: http://control-api.deploycore.svc.cluster.local:4000/internal
+
+security:
+  - serviceToken: []
+
+paths:
+  /projects/{id}/config:
+    get:
+      summary: Get ProjectConfig v1 for a project (C4 -> D1/D5/D6)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: ProjectConfig JSON
+
+  /projects/{id}/last-known-good:
+    get:
+      summary: Get last verified healthy release (D7 -> D8)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Last known-good release metadata
+        "404":
+          description: No healthy release recorded yet
+
+  /github/repos:
+    get:
+      summary: List GitHub repositories accessible to a user (C5)
+      responses:
+        "200":
+          description: List of repositories
+
+  /github/repos/{repo}/files:
+    get:
+      summary: Read repository file tree or specific file (C5 -> D2)
+      parameters:
+        - name: repo
+          in: path
+          required: true
+          schema: { type: string }
+        - name: path
+          in: query
+          schema: { type: string }
+        - name: ref
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: File metadata or content
+
+  /github/dispatch:
+    post:
+      summary: Dispatch or trigger a GitHub Actions build workflow (C5 -> D3)
+      responses:
+        "202":
+          description: Workflow dispatched
+
+  /secrets/resolve:
+    post:
+      summary: Resolve encrypted secrets for authorized internal services (C6 -> D3/D4/D6)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project_id, keys]
+              properties:
+                project_id: { type: string, format: uuid }
+                keys:
+                  type: array
+                  items: { type: string }
+      responses:
+        "200":
+          description: Decrypted key-value map (in-memory only, never logged)
+
+  /alerts:
+    post:
+      summary: Alertmanager webhook receiver (O3 -> control-api)
+      responses:
+        "200":
+          description: Alerts processed and published as alert.fired/resolved events
+
+components:
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
