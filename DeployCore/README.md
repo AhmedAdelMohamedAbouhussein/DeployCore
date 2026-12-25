@@ -53,7 +53,7 @@ make status      # Verify containers are healthy
 - [x] **Wave 2 (Backbone):** `C3`, `C5`, `D7`, `D6`, `D4`, `O3`, `O5`, `C7`, `C8`, `A1`
 - [x] **Wave 3 (Pipeline Core):** `C4`, `F6`, `D2`, `D3`, `D8`, `O4`, `F3`, `A2`
 - [x] **Wave 4 (Integration):** `D1`, `A5`, `F1`, `F4`
-- [ ] **Wave 5 (Experience):** `F2`, `A6`, `F5`
+- [x] **Wave 5 (Experience):** `F2`, `A6`, `F5`
 
 ## Working Rules
 - `main` is protected; every change goes through a Pull Request.
