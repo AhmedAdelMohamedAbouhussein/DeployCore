@@ -1,0 +1,29 @@
+# O1 — Prometheus Metrics Collection (Wave 1)
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: control-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["control-api:4000"]
+
+  - job_name: kubernetes-pods
+    kubernetes_sd_configs:
+      - role: pod
+    relabel_configs:
+      # Relabel tenant workloads using DeployCore labels (see LABEL_CONTRACT.md)
+      - source_labels: [__meta_kubernetes_pod_label_deploycore_io_org]
+        target_label: org
+      - source_labels: [__meta_kubernetes_pod_label_deploycore_io_project]
+        target_label: project
+      - source_labels: [__meta_kubernetes_pod_label_deploycore_io_release]
+        target_label: release
+      - source_labels: [__meta_kubernetes_pod_label_deploycore_io_project]
+        action: keep
+        regex: .+

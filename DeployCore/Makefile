@@ -29,7 +29,8 @@ status:
 	$(COMPOSE) --profile ai ps
 
 test:
-	@echo "No tests configured yet."
+	node --test apps/pipeline-worker/src/renderer/manifestRenderer.test.mjs apps/control-api/src/secrets/crypto.test.mjs apps/control-api/src/identity/jwt.test.mjs
+	python3 -m unittest discover -s apps/ai-service/tests -v
 
 lint:
 	@echo "No linters configured yet."

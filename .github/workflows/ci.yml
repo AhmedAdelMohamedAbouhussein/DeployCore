@@ -40,3 +40,18 @@ jobs:
                   json.load(fp)
               print('Valid JSON:', f)
           "
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Wave 1 Node.js tests (C2, C6, D5)
+        run: |
+          node --test \
+            DeployCore/apps/pipeline-worker/src/renderer/manifestRenderer.test.mjs \
+            DeployCore/apps/control-api/src/secrets/crypto.test.mjs \
+            DeployCore/apps/control-api/src/identity/jwt.test.mjs
+
+      - name: Run Wave 1 Python tests (A3, A4)
+        run: python3 -m unittest discover -s DeployCore/apps/ai-service/tests -v
