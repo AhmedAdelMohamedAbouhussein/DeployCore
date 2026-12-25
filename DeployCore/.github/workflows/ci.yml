@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  repo-sanity:
+    name: Repository Sanity Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify no .env files committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "ERROR: .env file tracked in git!"
+            exit 1
+          fi
+          echo "OK: no .env files tracked."
+
+      - name: Verify required top-level directories
+        run: |
+          for d in contracts apps platform test docs; do
+            test -d "$d" || { echo "Missing directory: $d"; exit 1; }
+          done
+          echo "OK: monorepo layout verified."
